@@ -1,0 +1,6 @@
+.git
+.idea
+nginx/cert
+.env*
+**/*.key
+**/*.pem

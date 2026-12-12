@@ -1,38 +1,20 @@
-#ANPSC Docker - 快速构建ANPSC容器环境
+# ANPSC · Alpine、Nginx 與 PHP 7 容器範例
 
-快速构建开发、测试、生产Docker + Alpine + Nginx + PHP7 + Composer + Supervisor + Crontab + Laravel 的Docker 容器应用环境
+本分支保留 [tcyfree/lnmp-docker](https://github.com/tcyfree/lnmp-docker) 的早期容器設定，適合閱讀舊版 PHP、Nginx、Supervisor 與排程如何共同啟動。基底映像與套件來源年代較早，請限於隔離環境，不要用於正式服務。
 
+## 閱讀順序
 
-##主要特性
+1. [Dockerfile](Dockerfile) 組合執行環境，並複製預設的 HTTP 站台。
+2. [Nginx 設定](nginx/conf.d/default.conf) 將 PHP 請求交給 [PHP-FPM](php/www.conf)。
+3. [Supervisor 設定](supervisor/conf.d/supervisord.conf) 列出各服務的啟動指令。
 
-+ 基于[Alpine Linux](https://alpinelinux.org/) 最小化Linux环境加速构建镜像。 
-+ 支持Nginx虚拟站点、SSL证书服务。配置参考Nginx中`cert`与`conf.d`目录文件。
+## 在本機檢查
 
-所有的容器基于Alpine Linux,默认使用`sh` shell，进入容器时使用该命令：
+如需重現，先核對套件來源，並將連接埠綁定到本機。首頁只會回傳一行 PHP 狀態文字。
 
-```bash
-$ docker exec -it container_name sh
+```sh
+docker build -t anpsc:local .
+docker run --rm -p 127.0.0.1:8096:80 anpsc:local
 ```
 
-## 构建镜像
-    git clone https://github.com/tcyfree/anpsc.git
-    docker build --no-cache -t anpsc:v1 .
-    
-## 启动镜像
-    docker run -d -p 8096:80 --name=anpsc-v1 anpsc:v1
- 
-![phpinfo](https://github.com/tcyfree/anpsc/blob/master/phpinfo.png)
-    
-## 进入镜像容器内
-    docker exec -it anpsc-v1 sh
-
-        
-
-## 推送镜像
-    docker login # 先登录
-    
-    docker tag anpsc:v1 tcyfree/anpsc:v1
-    
-    docker push tcyfree/anpsc:v1
-
-本镜像地址：https://hub.docker.com/r/tcyfree/apnsc
+[HTTPS 設定範例](nginx/conf.d/ssl.default.conf) 預設不啟用。測試時請自備專用憑證，在執行時以唯讀方式掛載設定檔與 `/etc/nginx/cert/server.pem`、`/etc/nginx/cert/server.key`。不要把私鑰放進映像或提交至 Git。
